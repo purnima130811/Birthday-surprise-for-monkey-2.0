@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Surprise Full</title>
+<style>
+body {
+  margin:0; padding:0; font-family: Arial; overflow:hidden; text-align:center;
+}
+
+/* PAGE 1 - Sprite & Dialog */
+#page1 { width:100vw; height:100vh; background:url('jungle.jpg') center/cover no-repeat; position:relative; }
+#sprite { position:absolute; width:120px; transition:all 0.3s ease; cursor:pointer; }
+#bubble { position:absolute; background:white; padding:10px; border-radius:12px; max-width:260px; display:none; }
+
+/* PAGE 2 - Card */
+#page2 { display:none; width:100vw; height:100vh; background:#cfeeee; padding:40px; box-sizing:border-box; }
+#messageBox { max-width:600px; margin:auto; font-size:18px; line-height:1.6; white-space:pre-line; }
+#happy { margin-top:40px; font-size:26px; color:goldenrod; font-weight:bold; text-align:center; }
+
+/* CAKE PAGE */
+#cakePage { display:none; width:100vw; height:100vh; position:relative; background:url('party.jpg') center/cover no-repeat; }
+#cakeSprite { width:220px; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); }
+
+/* Shine */
+.shine { position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); width:150px; animation: shine 4s linear; display:none; }
+@keyframes shine {0%{opacity:0;}50%{opacity:1;}100%{opacity:0;}}
+
+/* Confetti */
+.confetti { position:absolute; top:-20px; width:12px; height:12px; background:gold; border-radius:50%; }
+
+/* Start button */
+#startBtn { margin-top:40vh; padding:15px 30px; font-size:22px; border:none; border-radius:25px; background:#ff69b4; color:white; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1">
+  <img src="sprite.png" id="sprite">
+  <div id="bubble"></div>
+</div>
+
+<!-- PAGE 2 - Card -->
+<div id="page2">
+  <div id="messageBox">
+    Wish u lots of joy and happiness.<br>
+    Spend ur day well. Hope ur wishes come true on this special day of urs.<br><br>
+    Always remember that u r perfect.<br>
+    And pls don't take any of my words seriously as I just joke yaar for fun not to hurt.<br><br>
+    Be ready for ur next surprises at school.<br><br>
+    Byeeeeeeee..........
+    <div id="happy">HAPPY B’DAY AGAIN !! 🎉</div>
+  </div>
+</div>
+
+<!-- CAKE PAGE -->
+<div id="cakePage">
+  <img src="cake-a.png" id="cakeSprite">
+</div>
+
+<!-- Shine sprite -->
+<img src="shine.png" class="shine" id="shineSprite">
+
+<!-- Start Button -->
+<button id="startBtn">Click here &lt;&lt;</button>
+
+<!-- Audio -->
+<audio id="popSound" src="pop.mp3"></audio>
+<audio id="birthdaySong" src="birthday.mp3"></audio>
+
+<script>
+// UTILITY
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+
+// PAGE 1 - Sprite dialogues
+const sprite = document.getElementById("sprite");
+const bubble = document.getElementById("bubble");
+const page1 = document.getElementById("page1");
+
+const messages = [
+  "Hello!", "I’m ur twin… u might be knowing :)", "Ur surprise is over now",
+  "Now don’t forget to thank her for her efforts", "Bhai soch tu kitna matter krta hai uske liye",
+  "Chal ab ur the best for her surprise", "Kuch bhi ho skta hai", 
+  "Kya pata surprise mein tere mudde kar diya ho", "Bhai ye kuch bhi kar skti hai",
+  "Par negative mat soch, kuch acha hi hoga", "Ek positive baat ye hai", "Cool bhai… Happy B’Day 🎉"
+];
+
+function moveSprite(){
+  sprite.style.left = Math.random()*(window.innerWidth-150) + "px";
+  sprite.style.top = Math.random()*(window.innerHeight-200) + "px";
+}
+function say(text, seconds){
+  return new Promise(resolve=>{
+    bubble.innerText = text;
+    bubble.style.left = sprite.style.left;
+    bubble.style.top = (parseInt(sprite.style.top)-60) + "px";
+    bubble.style.display="block";
+    setTimeout(()=>{
+      bubble.style.display="none";
+      resolve();
+    },seconds*1000);
+  });
+}
+
+// START sequence
+async function start(){
+  document.getElementById("startBtn").style.display="none";
+  page1.style.display="block";
+  moveSprite();
+
+  for(let msg of messages){ await say(msg,2); }
+
+  // BROADCAST cake
+  await cakeSequence();
+  // BROADCAST shine
+  await shineEffect();
+  // BROADCAST page
+  await showFinalPage();
+}
+
+// CAKE sequence
+async function cakeSequence(){
+  const cakePage = document.getElementById("cakePage");
+  const cakeSprite = document.getElementById("cakeSprite");
+  const birthdaySong = document.getElementById("birthdaySong");
+  
+  page1.style.display="none";
+  cakePage.style.display="block";
+  cakeSprite.src="cake-a.png";
+  await wait(1000);
+  cakeSprite.src="cake-b.png";
+  birthdaySong.play();
+  await wait(5000);
+  cakePage.style.display="none";
+}
+
+// SHINE + CONFETTI
+async function shineEffect(){
+  const shine = document.getElementById("shineSprite");
+  shine.style.display="block";
+  await wait(4000);
+  shine.style.display="none";
+  startConfetti();
+}
+function startConfetti(){
+  for(let i=0;i<80;i++){ createConfetti(); }
+}
+function createConfetti(){
+  const confetti = document.createElement("div");
+  confetti.className="confetti";
+  let x = Math.random()*window.innerWidth;
+  let y=-20;
+  let size = Math.random()*50+30;
+  confetti.style.left = x+"px";
+  confetti.style.width = size/6+"px";
+  confetti.style.height = size/6+"px";
+  document.body.appendChild(confetti);
+
+  const fall = setInterval(()=>{
+    y += Math.random()*6+2;
+    x += Math.random()*4-2;
+    confetti.style.top=y+"px";
+    confetti.style.left=x+"px";
+    if(y>window.innerHeight){ confetti.remove(); clearInterval(fall);}
+  },10);
+}
+
+// FINAL PAGE
+async function showFinalPage(){
+  page1.style.display="none";
+  document.getElementById("page2").style.display="block";
+}
+
+// Start button
+document.getElementById("startBtn").onclick=start;
+</script>
+</body>
+</html>
